@@ -62,7 +62,13 @@ The tables use foreign keys:
 ## Setup
 
 1. Install [WampServer](https://sourceforge.net/projects/wampserver/) and start it. Wait for the tray icon to turn green.
-2. Put the `csit3351-assignment_tracker` folder in `C:\wamp64\www\`.
+2. Get the project folder into `C:\wamp64\www\` one of these ways:
+   - **With Git:** open a terminal in `C:\wamp64\www\` and run
+     `git clone https://github.com/havardnj-jacks/csit3351-assignment_tracker.git`
+   - **Without Git:** on the GitHub page click **Code** > **Download ZIP**, unzip it into `C:\wamp64\www\`, and rename the folder to `csit3351-assignment_tracker` (GitHub adds `-main` to the end of the name).
+   - If you got the project as a ZIP file with the submission, unzip it into `C:\wamp64\www\` the same way.
+
+   The folder name has to be `csit3351-assignment_tracker` for the link in step 5 to work.
 3. Open phpMyAdmin by left-clicking the WAMP tray icon and choosing **phpMyAdmin**. Log in as `root` with no password.
 4. Click the **Import** tab, choose `setup.sql`, and click **Go**. This creates the database, the tables, and the test accounts.
    - Note: importing `setup.sql` again deletes all data and starts fresh.
