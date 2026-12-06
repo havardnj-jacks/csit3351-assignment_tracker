@@ -1,5 +1,7 @@
 <?php
 
+include "check_login.php";
+
 header("Content-Type: application/json");
 
 include "database.php";
@@ -18,11 +20,12 @@ if ($name == "" || $time == "") {
     exit;
 }
 
-$sql = "INSERT INTO classes (name, meeting_time, color)
-        VALUES (?, ?, ?)";
+// Save the class under the logged-in user
+$sql = "INSERT INTO classes (user_id, name, meeting_time, color)
+        VALUES (?, ?, ?, ?)";
 
 $stmt = $conn->prepare($sql);
-$stmt->bind_param("sss", $name, $time, $color);
+$stmt->bind_param("isss", $userId, $name, $time, $color);
 $stmt->execute();
 
 echo json_encode(["success" => true]);

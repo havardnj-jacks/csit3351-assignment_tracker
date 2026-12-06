@@ -1,18 +1,23 @@
 <?php
 
+include "check_login.php";
 include "database.php";
 
-$sql = "SELECT id, name, meeting_time AS time, color FROM classes";
+// Only get the classes that belong to the logged-in user
+$sql = "SELECT id, name, meeting_time AS time, color
+        FROM classes
+        WHERE user_id = ?";
 
-$result = $conn->query($sql);
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("i", $userId);
+$stmt->execute();
+
+$result = $stmt->get_result();
 
 $classes = [];
 
-
-if ($result->num_rows > 0) {
-    while ($row = $result->fetch_assoc()) {
-        $classes[] = $row;
-    }
+while ($row = $result->fetch_assoc()) {
+    $classes[] = $row;
 }
 
 header("Content-Type: application/json");

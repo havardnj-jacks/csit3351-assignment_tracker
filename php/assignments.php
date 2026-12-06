@@ -1,8 +1,9 @@
-
 <?php
 
+include "check_login.php";
 include "database.php";
 
+// Only get the assignments that belong to the logged-in user
 $sql = "SELECT
             a.id,
             a.title,
@@ -11,9 +12,14 @@ $sql = "SELECT
             a.done
         FROM assignments AS a
         LEFT JOIN classes AS c ON a.class_id = c.id
+        WHERE a.user_id = ?
         ORDER BY a.due_date";
 
-$result = $conn->query($sql);
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("i", $userId);
+$stmt->execute();
+
+$result = $stmt->get_result();
 
 $assignments = [];
 

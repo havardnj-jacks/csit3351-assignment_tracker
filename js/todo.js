@@ -50,6 +50,13 @@ async function showPage() {
 
         var assignments = await response.json();
 
+        // The server sends an error instead of a list if nobody is logged in
+        if (assignments.error) {
+            list.innerHTML = assignments.error;
+            count.innerText = "";
+            return;
+        }
+
         // MySQL may return 0 and 1 as strings.
         for (var i = 0; i < assignments.length; i++) {
             assignments[i].done = Number(assignments[i].done) === 1;

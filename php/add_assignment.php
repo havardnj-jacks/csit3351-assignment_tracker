@@ -1,5 +1,6 @@
-
 <?php
+
+include "check_login.php";
 
 header("Content-Type: application/json");
 
@@ -26,9 +27,11 @@ if ($dueDate == "") {
 $classId = null;
 
 if ($className != "") {
-    $sql = "SELECT id FROM classes WHERE name = ?";
+    // Only look at this user's classes, so two users can
+    // both have a class with the same name
+    $sql = "SELECT id FROM classes WHERE name = ? AND user_id = ?";
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $className);
+    $stmt->bind_param("si", $className, $userId);
     $stmt->execute();
 
     $result = $stmt->get_result();
@@ -42,11 +45,12 @@ if ($className != "") {
     $classId = $class["id"];
 }
 
-$sql = "INSERT INTO assignments (title, class_id, due_date, done)
-        VALUES (?, ?, ?, 0)";
+// Save the assignment under the logged-in user
+$sql = "INSERT INTO assignments (user_id, title, class_id, due_date, done)
+        VALUES (?, ?, ?, ?, 0)";
 
 $stmt = $conn->prepare($sql);
-$stmt->bind_param("sis", $title, $classId, $dueDate);
+$stmt->bind_param("isis", $userId, $title, $classId, $dueDate);
 $stmt->execute();
 
 echo json_encode(["success" => true]);

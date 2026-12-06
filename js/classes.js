@@ -196,6 +196,12 @@ async function showPage() {
 
         var classes = await response.json();
 
+        // The server sends an error instead of a list if nobody is logged in
+        if (classes.error) {
+            list.innerHTML = classes.error;
+            return;
+        }
+
         saveData("classes", classes);
 
         document.getElementById("classColorInput").value =
