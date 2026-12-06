@@ -1,8 +1,4 @@
-buildLayout("classes.html");
-
 function classNameTaken(name, skipId) {
-    var classes = loadData("classes", []);
-
     for (var i = 0; i < classes.length; i++) {
         if (classes[i].id != skipId && classes[i].name.toLowerCase() == name.toLowerCase()) {
             return true;
@@ -27,63 +23,36 @@ async function addClass() {
         return;
     }
 
-    var formData = new FormData();
-    formData.append("name", name);
-    formData.append("time", time);
-    formData.append("color", color);
+    var worked = await sendToServer("add_class.php", {
+        name: name,
+        time: time,
+        color: color
+    });
 
-    try {
-        var response = await fetch("../php/add_class.php", {
-            method: "POST",
-            body: formData
-        });
-
-        if (!response.ok) {
-            throw new Error("Server error");
-        }
-
-        var result = await response.json();
-
-        if (!result.success) {
-            alert(result.error || "Could not add class");
-            return;
-        }
-
-        alert("Class added");
-
+    if (worked) {
         document.getElementById("className").value = "";
         document.getElementById("classTime").value = "";
-
-        await showPage();
-
-    } catch (error) {
-        console.error(error);
-        alert("Could not connect to the server");
+        await refreshPage();
     }
 }
 
 
-function changeClassColor(id, color) {
-    var classes = loadData("classes", []);
+async function changeClassColor(id, color) {
     var item = findById(classes, id);
-    item.color = color;
-    saveData("classes", classes);
-    showPage();
-}
 
-function renameInList(key, oldName, newName) {
-    var list = loadData(key, []);
+    var worked = await sendToServer("update_class.php", {
+        id: id,
+        name: item.name,
+        time: item.time,
+        color: color
+    });
 
-    for (var i = 0; i < list.length; i++) {
-        if (list[i].className == oldName) {
-            list[i].className = newName;
-        }
+    if (worked) {
+        await refreshPage();
     }
-    saveData(key, list);
 }
 
-function editClass(id) {
-    var classes = loadData("classes", []);
+async function editClass(id) {
     var item = findById(classes, id);
 
     var newName = prompt("Change the class name:", item.name);
@@ -105,40 +74,31 @@ function editClass(id) {
         return;
     }
 
-    var oldName = item.name;
-    item.name = newName;
-    item.time = newTime.trim();
-    saveData("classes", classes);
+    var worked = await sendToServer("update_class.php", {
+        id: id,
+        name: newName,
+        time: newTime.trim(),
+        color: item.color
+    });
 
-    renameInList("assignments", oldName, newName);
-    renameInList("grades", oldName, newName);
-    showPage();
+    if (worked) {
+        await refreshPage();
+    }
 }
 
-function removeClass(id) {
-    var classes = loadData("classes", []);
+async function removeClass(id) {
     var item = findById(classes, id);
 
     if (!confirm("Remove " + item.name + " and its grades?")) {
         return;
     }
 
-    var grades = loadData("grades", []);
-    var keptGrades = [];
-    for (var i = 0; i < grades.length; i++) {
-        if (grades[i].className != item.name) {
-            keptGrades.push(grades[i]);
-        }
+    if (await sendToServer("delete_class.php", { id: id })) {
+        await refreshPage();
     }
-    saveData("grades", keptGrades);
-
-    renameInList("assignments", item.name, "");
-    saveData("classes", removeById(classes, id));
-    showPage();
 }
 
 function countOpenAssignments(className) {
-    var assignments = loadData("assignments", []);
     var count = 0;
 
     for (var i = 0; i < assignments.length; i++) {
@@ -183,44 +143,26 @@ function makeClassCard(item) {
     return card;
 }
 
-async function showPage() {
+function showPage() {
     var list = document.getElementById("classList");
-    list.innerHTML = "Loading classes...";
 
-    try {
-        var response = await fetch("../php/classes.php");
+    // Suggest a different color for the next class
+    document.getElementById("classColorInput").value =
+        classColors[classes.length % classColors.length];
 
-        if (!response.ok) {
-            throw new Error("Server error");
-        }
+    list.innerHTML = "";
 
-        var classes = await response.json();
+    if (classes.length == 0) {
+        list.appendChild(makeElement("p", "No classes yet. Add one above!", "empty-message"));
+    }
 
-        // The server sends an error instead of a list if nobody is logged in
-        if (classes.error) {
-            list.innerHTML = classes.error;
-            return;
-        }
-
-        saveData("classes", classes);
-
-        document.getElementById("classColorInput").value =
-            classColors[classes.length % classColors.length];
-
-        list.innerHTML = "";
-
-        if (classes.length == 0) {
-            list.appendChild(makeElement("p", "No classes yet. Add one above!", "empty-message"));
-        }
-
-        for (var i = 0; i < classes.length; i++) {
-            list.appendChild(makeClassCard(classes[i]));
-        }
-
-    } catch (error) {
-        console.error(error);
-        list.innerHTML = "Could not load classes from the database.";
+    for (var i = 0; i < classes.length; i++) {
+        list.appendChild(makeClassCard(classes[i]));
     }
 }
 
-showPage();
+function setupPage() {
+    showPage();
+}
+
+startPage("classes.html");

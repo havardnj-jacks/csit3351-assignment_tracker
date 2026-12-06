@@ -1,6 +1,3 @@
-buildLayout("todo.html");
-fillClassDropdown("assignmentClass", "No class");
-
 function makeTask(item) {
     var row = makeElement("li", "");
     if (item.done) {
@@ -35,80 +32,53 @@ function makeTask(item) {
 }
 
 
-async function showPage() {
+function showPage() {
     var list = document.getElementById("todoList");
     var count = document.getElementById("taskCount");
 
-    list.innerHTML = "Loading assignments...";
+    var notDone = [];
+    var done = [];
 
-    try {
-        var response = await fetch("../php/assignments.php");
-
-        if (!response.ok) {
-            throw new Error("Server error");
-        }
-
-        var assignments = await response.json();
-
-        // The server sends an error instead of a list if nobody is logged in
-        if (assignments.error) {
-            list.innerHTML = assignments.error;
-            count.innerText = "";
-            return;
-        }
-
-        // MySQL may return 0 and 1 as strings.
-        for (var i = 0; i < assignments.length; i++) {
-            assignments[i].done = Number(assignments[i].done) === 1;
-        }
-
-        // Keep a temporary local copy for other pages.
-        saveData("assignments", assignments);
-
-        var notDone = [];
-        var done = [];
-
-        for (var i = 0; i < assignments.length; i++) {
-            if (assignments[i].done) {
-                done.push(assignments[i]);
-            } else {
-                notDone.push(assignments[i]);
-            }
-        }
-
-        notDone.sort(function (a, b) {
-            if (dateSortValue(a) < dateSortValue(b)) {
-                return -1;
-            }
-            if (dateSortValue(a) > dateSortValue(b)) {
-                return 1;
-            }
-            return 0;
-        });
-
-        list.innerHTML = "";
-
-        for (var j = 0; j < notDone.length; j++) {
-            list.appendChild(makeTask(notDone[j]));
-        }
-
-        for (var k = 0; k < done.length; k++) {
-            list.appendChild(makeTask(done[k]));
-        }
-
-        if (assignments.length == 0) {
-            count.innerText = "No tasks yet! Add one above.";
-        } else if (notDone.length == 0) {
-            count.innerText = "Everything is done. Nice work!";
+    for (var i = 0; i < assignments.length; i++) {
+        if (assignments[i].done) {
+            done.push(assignments[i]);
         } else {
-            count.innerText = notDone.length + " left to do";
+            notDone.push(assignments[i]);
         }
+    }
 
-    } catch (error) {
-        console.error(error);
-        list.innerHTML = "Could not load assignments from the database.";
+    notDone.sort(function (a, b) {
+        if (dateSortValue(a) < dateSortValue(b)) {
+            return -1;
+        }
+        if (dateSortValue(a) > dateSortValue(b)) {
+            return 1;
+        }
+        return 0;
+    });
+
+    list.innerHTML = "";
+
+    for (var j = 0; j < notDone.length; j++) {
+        list.appendChild(makeTask(notDone[j]));
+    }
+
+    for (var k = 0; k < done.length; k++) {
+        list.appendChild(makeTask(done[k]));
+    }
+
+    if (assignments.length == 0) {
+        count.innerText = "No tasks yet! Add one above.";
+    } else if (notDone.length == 0) {
+        count.innerText = "Everything is done. Nice work!";
+    } else {
+        count.innerText = notDone.length + " left to do";
     }
 }
 
+function setupPage() {
+    fillClassDropdown("assignmentClass", "No class");
+    showPage();
+}
 
-showPage();
+startPage("todo.html");

@@ -85,6 +85,16 @@ button {
     margin-left: 10px;
 }
 
+.welcome {
+    margin-left: auto;
+    color: white;
+    font-weight: bold;
+}
+
+.welcome + .login-button {
+    margin-left: 10px;
+}
+
 button:hover {
     filter: brightness(1.15);
 }

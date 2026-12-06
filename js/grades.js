@@ -1,7 +1,3 @@
-buildLayout("grades.html");
-fillClassDropdown("gradeClass", "");
-fillClassDropdown("calcClass", "Pick a class (optional)");
-
 function askNumber(message, current, min, max) {
     var answer = prompt(message, current);
     if (answer == null) {
@@ -16,7 +12,7 @@ function askNumber(message, current, min, max) {
     return number;
 }
 
-function addGrade() {
+async function addGrade() {
     var className = document.getElementById("gradeClass").value;
     var name = document.getElementById("gradeName").value.trim();
     var scoreText = document.getElementById("gradeScore").value;
@@ -42,18 +38,22 @@ function addGrade() {
         return;
     }
 
-    var grades = loadData("grades", []);
-    grades.push({ id: Date.now(), className: className, name: name, score: score, weight: weight });
-    saveData("grades", grades);
+    var worked = await sendToServer("add_grade.php", {
+        className: className,
+        name: name,
+        score: score,
+        weight: weight
+    });
 
-    document.getElementById("gradeName").value = "";
-    document.getElementById("gradeScore").value = "";
-    document.getElementById("gradeWeight").value = "";
-    showPage();
+    if (worked) {
+        document.getElementById("gradeName").value = "";
+        document.getElementById("gradeScore").value = "";
+        document.getElementById("gradeWeight").value = "";
+        await refreshPage();
+    }
 }
 
-function editGrade(id) {
-    var grades = loadData("grades", []);
+async function editGrade(id) {
     var item = findById(grades, id);
 
     var newName = prompt("Change the name:", item.name);
@@ -76,17 +76,28 @@ function editGrade(id) {
         return;
     }
 
-    item.name = newName;
-    item.score = newScore;
-    item.weight = newWeight;
-    saveData("grades", grades);
-    showPage();
+    var worked = await sendToServer("update_grade.php", {
+        id: id,
+        name: newName,
+        score: newScore,
+        weight: newWeight
+    });
+
+    if (worked) {
+        await refreshPage();
+    }
 }
 
-function removeGrade(id) {
-    var grades = loadData("grades", []);
-    saveData("grades", removeById(grades, id));
-    showPage();
+async function removeGrade(id) {
+    var item = findById(grades, id);
+
+    if (!confirm("Delete " + item.name + "?")) {
+        return;
+    }
+
+    if (await sendToServer("delete_grade.php", { id: id })) {
+        await refreshPage();
+    }
 }
 
 function makeGradeRow(item) {
@@ -120,7 +131,6 @@ function makeClassSection(classItem) {
     heading.style.paddingLeft = "10px";
     section.appendChild(heading);
 
-    var grades = loadData("grades", []);
     var table = document.createElement("table");
     var head = document.createElement("tr");
     head.appendChild(makeElement("th", "Name"));
@@ -157,7 +167,6 @@ function showStats() {
         return;
     }
 
-    var classes = loadData("classes", []);
     var totalPoints = 0;
     var count = 0;
     for (var i = 0; i < classes.length; i++) {
@@ -173,7 +182,6 @@ function showStats() {
 }
 
 function showPage() {
-    var classes = loadData("classes", []);
     var list = document.getElementById("gradeList");
     list.innerHTML = "";
 
@@ -227,4 +235,10 @@ function calculateFinal() {
     result.innerText = message;
 }
 
-showPage();
+function setupPage() {
+    fillClassDropdown("gradeClass", "");
+    fillClassDropdown("calcClass", "Pick a class (optional)");
+    showPage();
+}
+
+startPage("grades.html");

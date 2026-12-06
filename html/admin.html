@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin</title>
+    <link rel="stylesheet" href="../css/college-board.css">
+    <script src="../js/app.js"></script>
+</head>
+
+<body>
+
+    <header id="header"></header>
+
+    <nav id="nav"></nav>
+
+    <main>
+
+        <h2>Admin</h2>
+
+        <section class="stats">
+            <div class="stat">
+                <p class="stat-number" id="userCount"></p>
+                <p>Users</p>
+            </div>
+            <div class="stat">
+                <p class="stat-number" id="classCount"></p>
+                <p>Classes</p>
+            </div>
+            <div class="stat">
+                <p class="stat-number" id="assignmentCount"></p>
+                <p>Assignments</p>
+            </div>
+        </section>
+
+        <h3>Users</h3>
+
+        <div class="controls">
+            <input type="text" id="userSearch" placeholder="Search by username or email" oninput="showPage()">
+        </div>
+
+        <div class="table-wrap">
+            <table id="userTable"></table>
+        </div>
+
+    </main>
+
+    <script src="../js/admin.js"></script>
+
+</body>
+
+</html>

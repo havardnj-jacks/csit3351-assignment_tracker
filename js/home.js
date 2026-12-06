@@ -1,9 +1,4 @@
-buildLayout("college-board.html");
-fillClassDropdown("assignmentClass", "No class");
-fillClassDropdown("filterClass", "All classes");
-
 function showStats() {
-    var assignments = loadData("assignments", []);
     var dueThisWeek = 0;
     var overdue = 0;
 
@@ -58,7 +53,6 @@ function compareItems(a, b) {
 }
 
 function getVisibleAssignments() {
-    var assignments = loadData("assignments", []);
     var search = document.getElementById("search").value.toLowerCase();
     var filter = document.getElementById("filterClass").value;
     var visible = [];
@@ -125,7 +119,11 @@ function showPage() {
     showAssignments();
 }
 
-showPage();
+function setupPage() {
+    fillClassDropdown("assignmentClass", "No class");
+    fillClassDropdown("filterClass", "All classes");
+    showPage();
+}
 
 function openLogin() {
     document.getElementById("accountDialog").showModal();
@@ -145,36 +143,14 @@ async function login() {
         return;
     }
 
-    var formData = new FormData();
-    formData.append("email", email);
-    formData.append("password", password);
+    var worked = await sendToServer("login.php", {
+        email: email,
+        password: password
+    });
 
-    try {
-        var response = await fetch("../php/login.php", {
-            method: "POST",
-            body: formData
-        });
-
-        if (!response.ok) {
-            throw new Error("Server error");
-        }
-
-        var result = await response.json();
-
-        if (result.success) {
-            alert("User logged in.");
-            closeLogin();
-
-            document.getElementById("loginButton").style.display = "none";
-            document.getElementById("logoutButton").style.display = "block";
-        }
-        else {
-            alert(result.error || "Login failed.");
-        }
-
-    } catch (error) {
-        console.error(error);
-        alert("Could not connect to the server.");
+    // Reload so the page shows this user's data
+    if (worked) {
+        window.location.reload();
     }
 }
 
@@ -190,76 +166,22 @@ async function signup() {
         return;
     }
 
-    var formData = new FormData();
-    formData.append("username", username);
-    formData.append("email", email);
-    formData.append("password", password);
+    var worked = await sendToServer("register.php", {
+        username: username,
+        email: email,
+        password: password
+    });
 
-    try {
-        var response = await fetch("../php/register.php", {
-            method: "POST",
-            body: formData
-        });
+    if (worked) {
+        alert("Account created. You can log in now.");
 
-        var result = await response.json();
-
-        if (result.success) {
-            alert("Account created.");
-            closeLogin();
-        } else {
-            alert(result.error || "Account creation failed.");
-        }
-
-    } catch (error) {
-        console.error(error);
-        alert("Could not connect to the server.");
+        // Fill in the login email so they only have to type the password
+        document.getElementById("loginEmail").value = email;
+        document.getElementById("signupUsername").value = "";
+        document.getElementById("signupEmail").value = "";
+        document.getElementById("signupPassword").value = "";
+        document.getElementById("loginPassword").focus();
     }
 }
 
-
-async function checkLoginStatus() {
-    try {
-        var response = await fetch("../php/session_status.php");
-        if (!response.ok) {
-            throw new Error("Server error");
-        }
-
-        var result = await response.json();
-
-        document.getElementById("loginButton").style.display =
-            result.loggedIn ? "none" : "block";
-
-        document.getElementById("logoutButton").style.display =
-            result.loggedIn ? "block" : "none";
-
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-async function logout() {
-    try {
-        var response = await fetch("../php/logout.php", {
-            method: "POST"
-        });
-
-        if (!response.ok) {
-            throw new Error("Server error");
-        }
-
-        var result = await response.json();
-
-        if (result.success) {
-            alert("Logged out successfully!");
-            await checkLoginStatus();
-        } else {
-            alert(result.error || "Logout failed.");
-        }
-
-    } catch (error) {
-        console.error(error);
-        alert("Could not connect to the server.");
-    }
-}
-
-checkLoginStatus();
+startPage("college-board.html");

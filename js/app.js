@@ -1,3 +1,14 @@
+// The logged-in user's data. These get filled from the database
+// by loadFromServer() when a page opens.
+var classes = [];
+var assignments = [];
+var grades = [];
+
+// Who is logged in (username and isAdmin), from session_status.php
+var currentUser = null;
+
+
+// localStorage is only used to remember light/dark mode
 function loadData(key, fallback) {
     var text = localStorage.getItem(key);
     if (text == null) {
@@ -17,16 +28,6 @@ function findById(list, id) {
         }
     }
     return null;
-}
-
-function removeById(list, id) {
-    var kept = [];
-    for (var i = 0; i < list.length; i++) {
-        if (list[i].id != id) {
-            kept.push(list[i]);
-        }
-    }
-    return kept;
 }
 
 function pressEnter(event, action) {
@@ -89,21 +90,6 @@ function buildLayout(currentPage) {
     var header = document.getElementById("header");
     header.appendChild(makeElement("h1", "Assignment Tracker"));
 
-
-    if (currentPage == "college-board.html") {
-        var loginButton = makeButton("Log In / Sign Up", openLogin);
-        loginButton.id = "loginButton";
-        loginButton.className = "login-button";
-        header.appendChild(loginButton);
-
-        var logoutButton = makeButton("Log Out", logout);
-        logoutButton.id = "logoutButton";
-        logoutButton.className = "login-button";
-        logoutButton.style.display = "none";
-        header.appendChild(logoutButton);
-    }
-
-
     var themeButton = makeButton("Light mode", toggleTheme);
     themeButton.id = "themeButton";
     themeButton.className = "theme-button";
@@ -129,10 +115,152 @@ function buildLayout(currentPage) {
     applyTheme();
 }
 
+
+// Sends form data to a PHP file with POST.
+// Returns true if it worked, or shows the error and returns false.
+async function sendToServer(file, values) {
+    var formData = new FormData();
+    for (var key in values) {
+        formData.append(key, values[key]);
+    }
+
+    try {
+        var response = await fetch("../php/" + file, {
+            method: "POST",
+            body: formData
+        });
+
+        var result = await response.json();
+
+        if (result.success) {
+            return true;
+        }
+
+        alert(result.error || "Something went wrong");
+        return false;
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not connect to the server");
+        return false;
+    }
+}
+
+// Gets JSON from a PHP file with GET
+async function getFromServer(file) {
+    var response = await fetch("../php/" + file);
+
+    if (!response.ok) {
+        throw new Error("Server error");
+    }
+
+    return await response.json();
+}
+
+// Gets this user's classes, assignments, and grades from the database
+async function loadFromServer() {
+    classes = await getFromServer("classes.php");
+    assignments = await getFromServer("assignments.php");
+    grades = await getFromServer("grades.php");
+
+    // MySQL sends some numbers back as text, so convert them
+    for (var i = 0; i < assignments.length; i++) {
+        assignments[i].done = Number(assignments[i].done) == 1;
+    }
+
+    for (var j = 0; j < grades.length; j++) {
+        grades[j].score = Number(grades[j].score);
+        grades[j].weight = Number(grades[j].weight);
+    }
+}
+
+// Reloads the data after something changes, then redraws the page
+async function refreshPage() {
+    await loadFromServer();
+    showPage();
+}
+
+
+// Shows the username and Log Out button, or the Log In button.
+// Also adds the Admin link to the nav for admins.
+function showAccountButtons(currentPage) {
+    var header = document.getElementById("header");
+    var themeButton = document.getElementById("themeButton");
+
+    if (currentUser.loggedIn) {
+        var welcome = makeElement("span", "Hi, " + currentUser.username, "welcome");
+        header.insertBefore(welcome, themeButton);
+
+        var logoutButton = makeButton("Log Out", logout);
+        logoutButton.className = "login-button";
+        header.insertBefore(logoutButton, themeButton);
+
+    } else if (currentPage == "college-board.html") {
+        var loginButton = makeButton("Log In / Sign Up", openLogin);
+        loginButton.className = "login-button";
+        header.insertBefore(loginButton, themeButton);
+    }
+
+    if (currentUser.isAdmin) {
+        var adminLink = makeElement("a", "Admin");
+        adminLink.href = "admin.html";
+        if (currentPage == "admin.html") {
+            adminLink.className = "active";
+        }
+        document.getElementById("nav").appendChild(adminLink);
+    }
+}
+
+function showLoggedOutMessage(currentPage) {
+    var main = document.querySelector("main");
+    main.innerHTML = "";
+
+    main.appendChild(makeElement("h2", "Welcome to Assignment Tracker"));
+    main.appendChild(makeElement("p", "Keep track of your classes, assignments, due dates, and grades all in one place."));
+
+    if (currentPage == "college-board.html") {
+        main.appendChild(makeElement("p", "Log in or create an account to get started."));
+        main.appendChild(makeButton("Log In / Sign Up", openLogin));
+    } else {
+        var link = makeElement("a", "Go to the Home page to log in");
+        link.href = "college-board.html";
+        main.appendChild(link);
+    }
+}
+
+// Every page calls this when it opens. It checks who is logged in,
+// loads their data, and then runs that page's setupPage().
+async function startPage(currentPage) {
+    buildLayout(currentPage);
+
+    try {
+        currentUser = await getFromServer("session_status.php");
+        showAccountButtons(currentPage);
+
+        if (!currentUser.loggedIn) {
+            showLoggedOutMessage(currentPage);
+            return;
+        }
+
+        await loadFromServer();
+        setupPage();
+
+    } catch (error) {
+        console.error(error);
+        document.querySelector("main").innerHTML = "<p>Could not connect to the server.</p>";
+    }
+}
+
+async function logout() {
+    if (await sendToServer("logout.php", {})) {
+        window.location.href = "college-board.html";
+    }
+}
+
+
 function fillClassDropdown(selectId, firstOption) {
     var select = document.getElementById(selectId);
     var oldValue = select.value;
-    var classes = loadData("classes", []);
 
     select.innerHTML = "";
 
@@ -156,16 +284,6 @@ function fillClassDropdown(selectId, firstOption) {
     }
 }
 
-
-function pad(number) {
-    return ("0" + number).slice(-2);
-}
-
-function dateFromToday(offset) {
-    var date = new Date();
-    date.setDate(date.getDate() + offset);
-    return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
-}
 
 function daysUntil(dateText) {
     var due = new Date(dateText + "T00:00:00");
@@ -223,7 +341,7 @@ function dateSortValue(item) {
 }
 
 
-
+// Used by the Add Assignment form on the Home and To-Do pages
 async function addAssignmentFromForm() {
     var title = document.getElementById("assignmentTitle").value.trim();
     var className = document.getElementById("assignmentClass").value;
@@ -234,54 +352,33 @@ async function addAssignmentFromForm() {
         return;
     }
 
-    var formData = new FormData();
-    formData.append("title", title);
-    formData.append("className", className);
-    formData.append("dueDate", dueDate);
+    var worked = await sendToServer("add_assignment.php", {
+        title: title,
+        className: className,
+        dueDate: dueDate
+    });
 
-    try {
-        var response = await fetch("../php/add_assignment.php", {
-            method: "POST",
-            body: formData
-        });
-
-        if (!response.ok) {
-            throw new Error("Server error");
-        }
-
-        var result = await response.json();
-
-        if (result.success) {
-            alert("Assignment added");
-
-            document.getElementById("assignmentTitle").value = "";
-            document.getElementById("assignmentDate").value = "";
-
-            await showPage();
-            
-        } else {
-            alert(result.error || "Could not add assignment");
-        }
-
-        
-
-    } catch (error) {
-        console.error(error);
-        alert("Could not connect to the server");
+    if (worked) {
+        document.getElementById("assignmentTitle").value = "";
+        document.getElementById("assignmentDate").value = "";
+        await refreshPage();
     }
 }
 
-
-function toggleAssignment(id) {
-    var assignments = loadData("assignments", []);
+async function toggleAssignment(id) {
     var item = findById(assignments, id);
-    item.done = !item.done;
-    saveData("assignments", assignments);
-    showPage();
+
+    var worked = await sendToServer("toggle_assignment.php", {
+        id: id,
+        done: item.done ? 0 : 1
+    });
+
+    if (worked) {
+        await refreshPage();
+    }
 }
 
-function editAssignment(id) {
-    var assignments = loadData("assignments", []);
+async function editAssignment(id) {
     var item = findById(assignments, id);
 
     var newTitle = prompt("Change the title:", item.title);
@@ -308,21 +405,31 @@ function editAssignment(id) {
         return;
     }
 
-    item.title = newTitle;
-    item.dueDate = newDate;
-    saveData("assignments", assignments);
-    showPage();
+    var worked = await sendToServer("update_assignment.php", {
+        id: id,
+        title: newTitle,
+        dueDate: newDate
+    });
+
+    if (worked) {
+        await refreshPage();
+    }
 }
 
-function removeAssignment(id) {
-    var assignments = loadData("assignments", []);
-    saveData("assignments", removeById(assignments, id));
-    showPage();
+async function removeAssignment(id) {
+    var item = findById(assignments, id);
+
+    if (!confirm("Delete " + item.title + "?")) {
+        return;
+    }
+
+    if (await sendToServer("delete_assignment.php", { id: id })) {
+        await refreshPage();
+    }
 }
 
 
 function classAverage(className) {
-    var grades = loadData("grades", []);
     var total = 0;
     var weights = 0;
 
@@ -340,7 +447,6 @@ function classAverage(className) {
 }
 
 function overallAverage() {
-    var classes = loadData("classes", []);
     var total = 0;
     var count = 0;
 
@@ -413,8 +519,6 @@ function describeGrade(percent) {
 var classColors = ["#6c5ce7", "#e17055", "#00a884", "#0984e3", "#d63384", "#c58a00", "#2d9cdb"];
 
 function classColor(className) {
-    var classes = loadData("classes", []);
-
     for (var i = 0; i < classes.length; i++) {
         if (classes[i].name == className) {
             return classes[i].color;
@@ -423,46 +527,4 @@ function classColor(className) {
     return "#6b6b6b";
 }
 
-function addMissingColors() {
-    var classes = loadData("classes", []);
-
-    for (var i = 0; i < classes.length; i++) {
-        if (!classes[i].color) {
-            classes[i].color = classColors[i % classColors.length];
-        }
-    }
-    saveData("classes", classes);
-}
-
-function addStartingData() {
-    if (localStorage.getItem("classes") == null) {
-        saveData("classes", [
-            { id: 1, name: "Class 1", time: "Mon / Wed 9:00 AM" },
-            { id: 2, name: "Class 2", time: "Tue / Thu 11:00 AM" },
-            { id: 3, name: "Class 3", time: "Fri 1:00 PM" }
-        ]);
-    }
-
-    if (localStorage.getItem("assignments") == null) {
-        saveData("assignments", [
-            { id: 1, title: "Exam 2", className: "Class 2", dueDate: dateFromToday(2), done: false },
-            { id: 2, title: "Assignment 4", className: "Class 1", dueDate: dateFromToday(-7), done: false },
-            { id: 3, title: "Lab 3", className: "Class 3", dueDate: dateFromToday(-2), done: false },
-            { id: 4, title: "Quiz", className: "Class 1", dueDate: dateFromToday(5), done: false },
-            { id: 5, title: "Study for Exam 2", className: "Class 2", dueDate: dateFromToday(1), done: false }
-        ]);
-    }
-
-    if (localStorage.getItem("grades") == null) {
-        saveData("grades", [
-            { id: 1, className: "Class 1", name: "Exam 1", score: 90, weight: 30 },
-            { id: 2, className: "Class 1", name: "Homework", score: 86, weight: 20 },
-            { id: 3, className: "Class 2", name: "Exam 1", score: 92, weight: 40 },
-            { id: 4, className: "Class 3", name: "Lab 1", score: 79, weight: 25 }
-        ]);
-    }
-}
-
 applyTheme();
-addStartingData();
-addMissingColors();
