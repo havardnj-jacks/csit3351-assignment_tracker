@@ -61,7 +61,7 @@ The tables use foreign keys:
 
 ## Setup
 
-1. Install [WampServer](https://www.wampserver.com/) and start it. Wait for the tray icon to turn green.
+1. Install [WampServer](https://sourceforge.net/projects/wampserver/) and start it. Wait for the tray icon to turn green.
 2. Put the `csit3351-assignment_tracker` folder in `C:\wamp64\www\`.
 3. Open phpMyAdmin by left-clicking the WAMP tray icon and choosing **phpMyAdmin**. Log in as `root` with no password.
 4. Click the **Import** tab, choose `setup.sql`, and click **Go**. This creates the database, the tables, and the test accounts.
