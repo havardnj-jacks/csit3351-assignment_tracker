@@ -1,5 +1,7 @@
 <?php
 
+// Deletes one class (Remove button on the Classes page)
+
 include "check_login.php";
 
 header("Content-Type: application/json");

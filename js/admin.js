@@ -1,5 +1,9 @@
+// Admin page. Only shows up in the nav for admins, and every
+// admin PHP file checks again on the server with check_admin.php
+
 var users = [];
 
+// Gets every user with their class/assignment/grade counts
 async function loadUsers() {
     var response = await fetch("../php/admin_users.php");
     var result = await response.json();
@@ -13,6 +17,7 @@ async function loadUsers() {
     return true;
 }
 
+// Totals for the boxes at the top of the page
 function showStats() {
     var totalClasses = 0;
     var totalAssignments = 0;
@@ -27,6 +32,7 @@ function showStats() {
     document.getElementById("assignmentCount").innerText = totalAssignments;
 }
 
+// Make admin / Remove admin button
 async function changeRole(user) {
     var makeAdmin = user.is_admin != 1;
     var question;

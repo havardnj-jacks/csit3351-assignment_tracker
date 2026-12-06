@@ -1,5 +1,7 @@
 <?php
 
+// Saves changes from the Edit button on a grade
+
 include "check_login.php";
 
 header("Content-Type: application/json");

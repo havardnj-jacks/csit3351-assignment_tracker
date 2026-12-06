@@ -1,5 +1,7 @@
 <?php
 
+// Admin only: makes a user an admin or a regular user
+
 include "check_admin.php";
 
 header("Content-Type: application/json");

@@ -1,5 +1,7 @@
 <?php
 
+// Saves a class's new name, time, or color
+
 include "check_login.php";
 
 header("Content-Type: application/json");

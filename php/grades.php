@@ -1,5 +1,7 @@
 <?php
 
+// Sends back the logged-in user's grades as JSON
+
 include "check_login.php";
 include "database.php";
 

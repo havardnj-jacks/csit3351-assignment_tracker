@@ -1,3 +1,6 @@
+// Home page (college-board.html)
+
+// Counts for the three boxes at the top. Done assignments don't count.
 function showStats() {
     var dueThisWeek = 0;
     var overdue = 0;
@@ -27,6 +30,7 @@ function showStats() {
     }
 }
 
+// Used by sort() for the "Sort by" dropdown
 function compareItems(a, b) {
     var sortBy = document.getElementById("sortBy").value;
     var first;
@@ -52,6 +56,7 @@ function compareItems(a, b) {
     return 0;
 }
 
+// Applies the search box and class filter, then sorts
 function getVisibleAssignments() {
     var search = document.getElementById("search").value.toLowerCase();
     var filter = document.getElementById("filterClass").value;
@@ -70,6 +75,7 @@ function getVisibleAssignments() {
     return visible;
 }
 
+// One assignment card. The colored box on top uses the class color.
 function makeCard(item) {
     var card = makeElement("div", "", "assignment " + dueStatus(item));
 
@@ -125,6 +131,7 @@ function setupPage() {
     showPage();
 }
 
+// Log in / sign up popup
 function openLogin() {
     document.getElementById("accountDialog").showModal();
 }
@@ -153,8 +160,6 @@ async function login() {
         window.location.reload();
     }
 }
-
-
 
 async function signup() {
     var username = document.getElementById("signupUsername").value.trim();

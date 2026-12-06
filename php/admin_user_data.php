@@ -1,5 +1,7 @@
 <?php
 
+// Admin only: one user's classes, assignments, and grades for the View button
+
 include "check_admin.php";
 
 header("Content-Type: application/json");

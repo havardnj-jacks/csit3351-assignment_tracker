@@ -1,9 +1,13 @@
 <?php
 
+// Sends back the logged-in user's assignments as JSON
+
 include "check_login.php";
 include "database.php";
 
-// Only get the assignments that belong to the logged-in user
+// Only get the assignments that belong to the logged-in user.
+// LEFT JOIN keeps assignments that have no class, and COALESCE
+// turns NULL into "" so the JavaScript doesn't have to check for null.
 $sql = "SELECT
             a.id,
             a.title,

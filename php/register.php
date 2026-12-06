@@ -1,5 +1,7 @@
 <?php
 
+// Creates a new account from the Sign Up form on the Home page
+
 header("Content-Type: application/json");
 
 include "database.php";
@@ -41,6 +43,7 @@ try {
     echo json_encode(["success" => true]);
 
 } catch (mysqli_sql_exception $e) {
+    // 1062 is MySQL's error for a duplicate, since username and email are UNIQUE
     if ($e->getCode() == 1062) {
         echo json_encode(["error" => "Username or email already exists"]);
     } else {

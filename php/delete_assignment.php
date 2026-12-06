@@ -1,5 +1,7 @@
 <?php
 
+// Deletes one assignment (Remove/Delete buttons on Home and To-Do)
+
 include "check_login.php";
 
 header("Content-Type: application/json");

@@ -1,5 +1,7 @@
 <?php
 
+// Deletes one grade (Remove button on the Grades page)
+
 include "check_login.php";
 
 header("Content-Type: application/json");

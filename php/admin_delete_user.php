@@ -1,5 +1,7 @@
 <?php
 
+// Admin only: deletes a user and everything they saved
+
 include "check_admin.php";
 
 header("Content-Type: application/json");

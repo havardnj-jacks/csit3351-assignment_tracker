@@ -1,3 +1,5 @@
+// app.js - shared code that every page loads before its own script
+
 // The logged-in user's data. These get filled from the database
 // by loadFromServer() when a page opens.
 var classes = [];
@@ -21,6 +23,7 @@ function saveData(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
 }
 
+// Finds a class, assignment, or grade in a list by its id
 function findById(list, id) {
     for (var i = 0; i < list.length; i++) {
         if (list[i].id == id) {
@@ -30,6 +33,7 @@ function findById(list, id) {
     return null;
 }
 
+// Lets the user press Enter in a text box instead of clicking the button
 function pressEnter(event, action) {
     if (event.key == "Enter") {
         action();
@@ -37,6 +41,7 @@ function pressEnter(event, action) {
 }
 
 
+// Dark mode is the default. Light mode adds the "light" class to <html>
 function applyTheme() {
     var button = document.getElementById("themeButton");
 
@@ -63,6 +68,7 @@ function toggleTheme() {
 }
 
 
+// Shortcuts for making elements so we don't repeat createElement everywhere
 function makeElement(tag, text, className) {
     var element = document.createElement(tag);
     element.innerText = text;
@@ -86,6 +92,7 @@ function makeCheckbox(checked, action) {
     return box;
 }
 
+// Builds the header and side menu, which are the same on every page
 function buildLayout(currentPage) {
     var header = document.getElementById("header");
     header.appendChild(makeElement("h1", "Assignment Tracker"));
@@ -258,6 +265,8 @@ async function logout() {
 }
 
 
+// Fills a <select> with the user's class names.
+// Keeps whatever was picked before the list was rebuilt.
 function fillClassDropdown(selectId, firstOption) {
     var select = document.getElementById(selectId);
     var oldValue = select.value;
@@ -285,6 +294,8 @@ function fillClassDropdown(selectId, firstOption) {
 }
 
 
+// How many days from today until a due date (negative = overdue).
+// Adding T00:00:00 makes it use local time instead of UTC.
 function daysUntil(dateText) {
     var due = new Date(dateText + "T00:00:00");
     var today = new Date();
@@ -315,6 +326,7 @@ function dueText(item) {
     return "Due " + (-days) + " days ago - " + dateText;
 }
 
+// Used as a CSS class to color the due date (red = overdue, yellow = soon)
 function dueStatus(item) {
     if (item.done) {
         return "done";
@@ -333,6 +345,7 @@ function dueStatus(item) {
     return "";
 }
 
+// Assignments with no due date go to the end when sorting
 function dateSortValue(item) {
     if (item.dueDate == "") {
         return "9999-12-31";
@@ -424,6 +437,8 @@ async function editAssignment(id) {
         return;
     }
     newDate = newDate.trim();
+
+    // Check the format is 4 digits - 2 digits - 2 digits
     if (newDate != "" && !/^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
         alert("Please use the format YYYY-MM-DD, like 2026-10-31");
         return;
@@ -458,6 +473,7 @@ async function removeAssignment(id) {
 }
 
 
+// Weighted average for one class: each score counts as much as its weight
 function classAverage(className) {
     var total = 0;
     var weights = 0;
@@ -475,6 +491,7 @@ function classAverage(className) {
     return Math.round(total / weights * 10) / 10;
 }
 
+// Average of all the class averages (classes with no grades are skipped)
 function overallAverage() {
     var total = 0;
     var count = 0;
@@ -524,6 +541,7 @@ function letterGrade(percent) {
     return "F";
 }
 
+// 4.0 scale, used for the GPA on the Grades page
 function gradePoints(letter) {
     var points = {
         "A": 4.0,
@@ -545,8 +563,10 @@ function describeGrade(percent) {
 }
 
 
+// Colors the Classes page suggests for new classes, in order
 var classColors = ["#6c5ce7", "#e17055", "#00a884", "#0984e3", "#d63384", "#c58a00", "#2d9cdb"];
 
+// Gray is for assignments that don't have a class
 function classColor(className) {
     for (var i = 0; i < classes.length; i++) {
         if (classes[i].name == className) {
@@ -556,4 +576,5 @@ function classColor(className) {
     return "#6b6b6b";
 }
 
+// Run right away so the page doesn't flash dark before switching to light
 applyTheme();

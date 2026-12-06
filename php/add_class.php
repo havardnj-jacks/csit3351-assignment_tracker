@@ -1,5 +1,7 @@
 <?php
 
+// Adds a new class from the form on the Classes page
+
 include "check_login.php";
 
 header("Content-Type: application/json");

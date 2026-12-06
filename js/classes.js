@@ -1,3 +1,7 @@
+// Classes page
+
+// Checks if the user already has a class with this name.
+// skipId is so editing a class doesn't count itself as a match.
 function classNameTaken(name, skipId) {
     for (var i = 0; i < classes.length; i++) {
         if (classes[i].id != skipId && classes[i].name.toLowerCase() == name.toLowerCase()) {
@@ -18,6 +22,7 @@ async function addClass() {
         return;
     }
 
+    // 0 because a new class doesn't have an id yet
     if (classNameTaken(name, 0)) {
         alert("You already have a class with that name");
         return;
@@ -37,6 +42,7 @@ async function addClass() {
 }
 
 
+// Runs when the color picker on a class card changes
 async function changeClassColor(id, color) {
     var item = findById(classes, id);
 
@@ -86,6 +92,7 @@ async function editClass(id) {
     }
 }
 
+// The database deletes the class's grades too (see delete_class.php)
 async function removeClass(id) {
     var item = findById(classes, id);
 
@@ -109,6 +116,7 @@ function countOpenAssignments(className) {
     return count;
 }
 
+// One card per class with its time, open assignments, and current grade
 function makeClassCard(item) {
     var card = makeElement("div", "", "class-card");
     card.appendChild(makeElement("h3", item.name));

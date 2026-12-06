@@ -1,5 +1,7 @@
 <?php
 
+// Adds a grade to one of the user's classes (Grades page)
+
 include "check_login.php";
 
 header("Content-Type: application/json");

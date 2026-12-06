@@ -1,3 +1,5 @@
+// To-Do page. Uses the same assignments as the Home page, just shown as a list.
+
 function makeTask(item) {
     var row = makeElement("li", "");
     if (item.done) {
@@ -36,6 +38,7 @@ function showPage() {
     var list = document.getElementById("todoList");
     var count = document.getElementById("taskCount");
 
+    // Split them up so finished tasks go to the bottom of the list
     var notDone = [];
     var done = [];
 
@@ -47,6 +50,7 @@ function showPage() {
         }
     }
 
+    // Soonest due date first
     notDone.sort(function (a, b) {
         if (dateSortValue(a) < dateSortValue(b)) {
             return -1;

@@ -1,5 +1,7 @@
 <?php
 
+// Logs a user in from the Log In form on the Home page
+
 session_start();
 header("Content-Type: application/json");
 include "database.php";
@@ -29,6 +31,7 @@ $user = $result->fetch_assoc();
 
 if ($user && password_verify($password, $user["password_hash"])) {
 
+    // New session id after logging in so an old one can't be reused
     session_regenerate_id(true);
 
     $_SESSION["user_id"] = $user["id"];

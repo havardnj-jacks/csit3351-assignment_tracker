@@ -1,19 +1,21 @@
 <?php
 
+// Adds a new assignment. Called from addAssignmentFromForm() in app.js
+
 include "check_login.php";
 
 header("Content-Type: application/json");
 
 include "database.php";
 
-$title = trim($_POST["title"] ?? "");
-$className = trim($_POST["className"] ?? "");
-$dueDate = $_POST["dueDate"] ?? "";
-
 if ($_SERVER["REQUEST_METHOD"] != "POST") {
     echo json_encode(["error" => "POST request required"]);
     exit;
 }
+
+$title = trim($_POST["title"] ?? "");
+$className = trim($_POST["className"] ?? "");
+$dueDate = $_POST["dueDate"] ?? "";
 
 if ($title == "") {
     echo json_encode(["error" => "Please enter a task title"]);

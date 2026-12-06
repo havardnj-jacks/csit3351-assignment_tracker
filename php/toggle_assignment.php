@@ -1,5 +1,7 @@
 <?php
 
+// Checks or unchecks the Done box on an assignment
+
 include "check_login.php";
 
 header("Content-Type: application/json");

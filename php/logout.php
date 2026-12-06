@@ -1,5 +1,7 @@
 <?php
 
+// Logs the user out by clearing the session
+
 session_start();
 
 header("Content-Type: application/json");

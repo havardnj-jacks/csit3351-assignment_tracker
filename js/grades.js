@@ -1,3 +1,7 @@
+// Grades page
+
+// Asks for a number with prompt(). Returns null if they cancel
+// or type something that isn't between min and max.
 function askNumber(message, current, min, max) {
     var answer = prompt(message, current);
     if (answer == null) {
@@ -118,6 +122,7 @@ function makeGradeRow(item) {
     return row;
 }
 
+// Heading with the class average, then a table of that class's grades
 function makeClassSection(classItem) {
     var section = makeElement("div", "", "class-section");
     var average = classAverage(classItem.name);
@@ -167,6 +172,7 @@ function showStats() {
         return;
     }
 
+    // GPA = average of the grade points for each class that has grades
     var totalPoints = 0;
     var count = 0;
     for (var i = 0; i < classes.length; i++) {
@@ -196,6 +202,7 @@ function showPage() {
     showStats();
 }
 
+// Picking a class in the calculator fills in its current grade for you
 function fillCurrentGrade() {
     var average = classAverage(document.getElementById("calcClass").value);
     if (average != null) {
@@ -223,6 +230,8 @@ function calculateFinal() {
         return;
     }
 
+    // final grade = current * (100 - weight)% + final exam * weight%
+    // so solve that for the final exam score
     var needed = (wanted - current * (100 - weight) / 100) / (weight / 100);
     var message = "You need " + needed.toFixed(1) + "% on the final to finish with " + wanted + "%.";
 
@@ -241,4 +250,5 @@ function setupPage() {
     showPage();
 }
 
-startPage("grades.html");
+startPage("grades.html");
+

@@ -1,3 +1,4 @@
+/* Colors for dark mode (the default) */
 :root {
     --background: #181818;
     --panel: #202020;
@@ -14,6 +15,7 @@
     --shadow-hover: 0 8px 18px rgba(0, 0, 0, 0.55);
 }
 
+/* Light mode, turned on by the button in the header (applyTheme in app.js) */
 :root.light {
     --background: #f2f2f7;
     --panel: #ffffff;
@@ -36,6 +38,7 @@ body {
     margin: 0;
 }
 
+/* Purple bar at the top. Sticky so it stays when you scroll. */
 header {
     background-color: var(--accent);
     height: 80px;
@@ -70,6 +73,7 @@ button {
     cursor: pointer;
 }
 
+/* Header buttons. margin-left: auto pushes them to the right side. */
 .theme-button {
     margin-left: auto;
     margin-right: 20px;
@@ -99,6 +103,7 @@ button:hover {
     filter: brightness(1.15);
 }
 
+/* Side menu on the left */
 nav {
     background-color: var(--panel);
     width: 120px;
@@ -129,6 +134,7 @@ nav a.active {
     border-radius: 15px;
 }
 
+/* margin-left leaves room for the fixed side menu */
 main {
     margin-left: 240px;
     padding: 30px 40px;
@@ -173,6 +179,7 @@ main input[type="color"] {
     margin-right: 10px;
 }
 
+/* Number boxes at the top of Home, Grades, and Admin */
 .stats {
     display: flex;
     flex-wrap: wrap;
@@ -207,6 +214,7 @@ main input[type="color"] {
     margin-bottom: 5px;
 }
 
+/* Assignment cards (Home) and class cards (Classes) */
 .card-list {
     display: flex;
     flex-wrap: wrap;
@@ -270,6 +278,7 @@ main input[type="color"] {
     margin-right: 5px;
 }
 
+/* Due date colors. The class names come from dueStatus() in app.js */
 .assignment.soon .due-text,
 .item-info.soon {
     color: var(--soon);
@@ -297,6 +306,7 @@ main input[type="color"] {
     font-style: italic;
 }
 
+/* Tables on the Grades and Admin pages */
 .table-wrap {
     overflow-x: auto;
     margin-bottom: 10px;
@@ -327,6 +337,7 @@ td button {
     margin-bottom: 30px;
 }
 
+/* "What do I need on the final?" box on the Grades page */
 .calculator {
     background-color: var(--panel);
     border: 1px solid var(--border);
@@ -346,6 +357,7 @@ td button {
     margin-bottom: 0;
 }
 
+/* To-Do page list */
 #todoList {
     list-style: none;
     padding: 0;
@@ -386,6 +398,7 @@ td button {
     margin-left: 5px;
 }
 
+/* Phones and small windows: menu goes on top and everything is full width */
 @media (max-width: 700px) {
     header {
         height: auto;
@@ -433,6 +446,7 @@ td button {
     }
 }
 
+/* Log in / sign up popup on the Home page */
 .account-dialog {
     width: 350px;
     max-width: 90%;

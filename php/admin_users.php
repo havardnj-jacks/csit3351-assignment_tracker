@@ -1,5 +1,7 @@
 <?php
 
+// Admin only: list of every user for the table on the Admin page
+
 include "check_admin.php";
 
 // Every user, plus how many classes, assignments, and grades they have

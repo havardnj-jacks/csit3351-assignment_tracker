@@ -1,5 +1,7 @@
 <?php
 
+// Tells the page who is logged in. startPage() in app.js calls this first.
+
 session_start();
 
 header("Content-Type: application/json");
