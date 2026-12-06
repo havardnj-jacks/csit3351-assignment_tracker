@@ -10,7 +10,7 @@ Assignment Tracker is a website that helps college students keep track of their 
 **Students can:**
 - Create an account, log in, and log out
 - Add, edit, recolor, and remove classes
-- Add assignments with a class and due date, check them off, edit them, and delete them
+- Add assignments with a class and due date, check them off, edit them (title, class, and due date), and delete them
 - See what's due this week and what's overdue on the Home page
 - Search, filter by class, and sort assignments
 - Add, edit, and remove grades for each class (score and weight)
@@ -22,6 +22,7 @@ Assignment Tracker is a website that helps college students keep track of their 
 - Open the Admin page (only shows up in the menu for admins)
 - See every user with how many classes, assignments, and grades they have
 - Search users by username or email
+- View any user's classes, assignments, and grades (read only)
 - Make a user an admin or remove admin
 - Delete a user (this also deletes all of their classes, assignments, and grades)
 
@@ -77,6 +78,8 @@ If your MySQL username or password is different from WAMP's default, change it i
 | Admin | admin@tracker.com | Admin1234 |
 | Student | student@tracker.com | Student1234 |
 
+The student account already has sample classes, assignments, and grades so every page has something to show. The due dates are set relative to the day `setup.sql` is imported, so some are overdue and some are coming up.
+
 You can also make a new student account with **Log In / Sign Up** on the Home page.
 
 ## Files
@@ -86,5 +89,5 @@ html/   pages (Home, Grades, Classes, To-Do, Admin)
 css/    college-board.css
 js/     app.js (shared code) and one script per page
 php/    database connection, login/register/logout, and one file per action
-setup.sql   database tables and test accounts
+setup.sql   database tables, test accounts, and sample data
 ```

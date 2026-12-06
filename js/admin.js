@@ -60,8 +60,99 @@ async function deleteUser(user) {
     var worked = await sendToServer("admin_delete_user.php", { id: user.id });
 
     if (worked) {
+        document.getElementById("userDetails").innerHTML = "";
         await loadUsers();
         showPage();
+    }
+}
+
+// Builds a table from a list of column titles and a list of rows
+function makeTable(titles, rows) {
+    var table = document.createElement("table");
+
+    var head = document.createElement("tr");
+    for (var i = 0; i < titles.length; i++) {
+        head.appendChild(makeElement("th", titles[i]));
+    }
+    table.appendChild(head);
+
+    for (var j = 0; j < rows.length; j++) {
+        var row = document.createElement("tr");
+        for (var k = 0; k < rows[j].length; k++) {
+            row.appendChild(makeElement("td", rows[j][k]));
+        }
+        table.appendChild(row);
+    }
+
+    var wrap = makeElement("div", "", "table-wrap");
+    wrap.appendChild(table);
+    return wrap;
+}
+
+// Shows one user's classes, assignments, and grades (read only)
+async function viewUser(user) {
+    var details = document.getElementById("userDetails");
+    details.innerHTML = "Loading...";
+
+    try {
+        var data = await getFromServer("admin_user_data.php?id=" + user.id);
+
+        if (data.error) {
+            details.innerHTML = data.error;
+            return;
+        }
+
+        details.innerHTML = "";
+        details.appendChild(makeElement("h3", data.username + "'s data"));
+
+        var classRows = [];
+        for (var i = 0; i < data.classes.length; i++) {
+            classRows.push([data.classes[i].name, data.classes[i].time]);
+        }
+
+        var assignmentRows = [];
+        for (var j = 0; j < data.assignments.length; j++) {
+            var item = data.assignments[j];
+            assignmentRows.push([
+                item.title,
+                item.className == "" ? "No class" : item.className,
+                item.dueDate == "" ? "No due date" : item.dueDate,
+                item.done == 1 ? "Yes" : "No"
+            ]);
+        }
+
+        var gradeRows = [];
+        for (var k = 0; k < data.grades.length; k++) {
+            var grade = data.grades[k];
+            gradeRows.push([grade.className, grade.name, Number(grade.score) + "%", Number(grade.weight) + "%"]);
+        }
+
+        details.appendChild(makeElement("p", "Classes"));
+        if (classRows.length == 0) {
+            details.appendChild(makeElement("p", "No classes.", "empty-message"));
+        } else {
+            details.appendChild(makeTable(["Name", "Meeting time"], classRows));
+        }
+
+        details.appendChild(makeElement("p", "Assignments"));
+        if (assignmentRows.length == 0) {
+            details.appendChild(makeElement("p", "No assignments.", "empty-message"));
+        } else {
+            details.appendChild(makeTable(["Title", "Class", "Due", "Done"], assignmentRows));
+        }
+
+        details.appendChild(makeElement("p", "Grades"));
+        if (gradeRows.length == 0) {
+            details.appendChild(makeElement("p", "No grades.", "empty-message"));
+        } else {
+            details.appendChild(makeTable(["Class", "Name", "Score", "Weight"], gradeRows));
+        }
+
+        details.scrollIntoView();
+
+    } catch (error) {
+        console.error(error);
+        details.innerHTML = "Could not load this user's data.";
     }
 }
 
@@ -77,9 +168,13 @@ function makeUserRow(user) {
 
     var buttons = document.createElement("td");
 
+    buttons.appendChild(makeButton("View", function () {
+        viewUser(user);
+    }));
+
     // Admins can't change or delete their own account from here
     if (user.username == currentUser.username) {
-        buttons.innerText = "(you)";
+        buttons.appendChild(makeElement("span", " (you)"));
     } else {
         var roleText = user.is_admin == 1 ? "Remove admin" : "Make admin";
 

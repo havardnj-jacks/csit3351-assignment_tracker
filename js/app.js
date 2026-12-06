@@ -391,6 +391,34 @@ async function editAssignment(id) {
         return;
     }
 
+    // List the user's classes in the prompt so they know what to type
+    var classNames = [];
+    for (var i = 0; i < classes.length; i++) {
+        classNames.push(classes[i].name);
+    }
+
+    var newClass = prompt("Change the class or leave it blank for none.\nYour classes: " +
+        classNames.join(", "), item.className);
+    if (newClass == null) {
+        return;
+    }
+    newClass = newClass.trim();
+
+    // Match the class name even if the capitalization is different
+    if (newClass != "") {
+        var match = null;
+        for (var j = 0; j < classes.length; j++) {
+            if (classes[j].name.toLowerCase() == newClass.toLowerCase()) {
+                match = classes[j].name;
+            }
+        }
+        if (match == null) {
+            alert("You don't have a class called " + newClass);
+            return;
+        }
+        newClass = match;
+    }
+
     var newDate = prompt("Change the due date (YYYY-MM-DD) or leave it blank for none:", item.dueDate);
     if (newDate == null) {
         return;
@@ -408,6 +436,7 @@ async function editAssignment(id) {
     var worked = await sendToServer("update_assignment.php", {
         id: id,
         title: newTitle,
+        className: newClass,
         dueDate: newDate
     });
 

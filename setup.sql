@@ -71,3 +71,25 @@ CREATE TABLE grades (
 INSERT INTO users (username, email, password_hash, is_admin) VALUES
 ('admin', 'admin@tracker.com', '$2y$10$EJz5LDfknqAwcSFUVufR9OFJ1NBxyi89BUiVGGoYqHr4XGNcIJn.u', 1),
 ('student', 'student@tracker.com', '$2y$10$KuWxaa0xmkJfhXvEcTNifO0MAEEuqBHpukwxNwwlLJlLr0qtgnr86', 0);
+
+-- Sample data for the student account (user id 2) so the pages aren't empty.
+-- Due dates use CURDATE() so they are always close to the day you import this.
+INSERT INTO classes (id, user_id, name, meeting_time, color) VALUES
+(1, 2, 'CSIT 3351', 'Mon / Wed 9:00 AM', '#6c5ce7'),
+(2, 2, 'MATH 2313', 'Tue / Thu 11:00 AM', '#e17055'),
+(3, 2, 'ENGL 1302', 'Fri 1:00 PM', '#00a884');
+
+INSERT INTO assignments (user_id, class_id, title, due_date, done) VALUES
+(2, 1, 'Final Project', CURDATE() + INTERVAL 5 DAY, 0),
+(2, 1, 'Lab 6', CURDATE() + INTERVAL 1 DAY, 0),
+(2, 2, 'Homework 9', CURDATE() - INTERVAL 2 DAY, 0),
+(2, 2, 'Exam 3', CURDATE() + INTERVAL 9 DAY, 0),
+(2, 3, 'Research Paper Draft', CURDATE() - INTERVAL 4 DAY, 1),
+(2, NULL, 'Buy parking pass', NULL, 0);
+
+INSERT INTO grades (class_id, name, score, weight) VALUES
+(1, 'Exam 1', 88, 25),
+(1, 'Labs', 95, 20),
+(2, 'Exam 1', 76, 30),
+(2, 'Homework', 90, 15),
+(3, 'Essay 1', 84, 20);
