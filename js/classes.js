@@ -49,8 +49,6 @@ async function addClass() {
             return;
         }
 
-        alert("Class added");
-
         document.getElementById("className").value = "";
         document.getElementById("classTime").value = "";
 
@@ -82,59 +80,112 @@ function renameInList(key, oldName, newName) {
     saveData(key, list);
 }
 
-function editClass(id) {
+async function editClass(id) {
     var classes = loadData("classes", []);
     var item = findById(classes, id);
 
     var newName = prompt("Change the class name:", item.name);
+
     if (newName == null) {
         return;
     }
+
     newName = newName.trim();
+
     if (newName == "") {
         alert("The class name can't be empty");
         return;
     }
+
     if (classNameTaken(newName, id)) {
         alert("You already have a class with that name");
         return;
     }
 
     var newTime = prompt("Change the meeting time:", item.time);
+
     if (newTime == null) {
         return;
     }
 
     var oldName = item.name;
-    item.name = newName;
-    item.time = newTime.trim();
-    saveData("classes", classes);
 
-    renameInList("assignments", oldName, newName);
-    renameInList("grades", oldName, newName);
-    showPage();
+    var formData = new FormData();
+    formData.append("id", id);
+    formData.append("name", newName);
+    formData.append("time", newTime.trim());
+
+    try {
+        var response = await fetch("../php/edit_class.php", {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+
+        var result = await response.json();
+
+        if (!result.success) {
+            alert(result.error || "Could not edit class");
+            return;
+        }
+
+        renameInList("assignments", oldName, newName);
+        renameInList("grades", oldName, newName);
+
+        await showPage();
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not connect to the server");
+    }
 }
 
-function removeClass(id) {
+async function removeClass(id) {
     var classes = loadData("classes", []);
     var item = findById(classes, id);
 
-    if (!confirm("Remove " + item.name + " and its grades?")) {
-        return;
-    }
 
-    var grades = loadData("grades", []);
-    var keptGrades = [];
-    for (var i = 0; i < grades.length; i++) {
-        if (grades[i].className != item.name) {
-            keptGrades.push(grades[i]);
+    var formData = new FormData();
+    formData.append("id", id);
+
+    try {
+        var response = await fetch("../php/remove_class.php", {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error");
         }
-    }
-    saveData("grades", keptGrades);
 
-    renameInList("assignments", item.name, "");
-    saveData("classes", removeById(classes, id));
-    showPage();
+        var result = await response.json();
+
+        if (!result.success) {
+            alert(result.error || "Could not remove class");
+            return;
+        }
+
+        var grades = loadData("grades", []);
+        var keptGrades = [];
+
+        for (var i = 0; i < grades.length; i++) {
+            if (grades[i].className != item.name) {
+                keptGrades.push(grades[i]);
+            }
+        }
+
+        saveData("grades", keptGrades);
+        renameInList("assignments", item.name, "");
+
+        await showPage();
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not connect to the server");
+    }
 }
 
 function countOpenAssignments(className) {

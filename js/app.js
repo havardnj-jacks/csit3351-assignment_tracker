@@ -252,7 +252,6 @@ async function addAssignmentFromForm() {
         var result = await response.json();
 
         if (result.success) {
-            alert("Assignment added");
 
             document.getElementById("assignmentTitle").value = "";
             document.getElementById("assignmentDate").value = "";
@@ -272,52 +271,132 @@ async function addAssignmentFromForm() {
 }
 
 
-function toggleAssignment(id) {
-    var assignments = loadData("assignments", []);
-    var item = findById(assignments, id);
-    item.done = !item.done;
-    saveData("assignments", assignments);
-    showPage();
+async function toggleAssignment(id) {
+    var formData = new FormData();
+    formData.append("id", id);
+
+    try {
+        var response = await fetch("../php/toggle_assignment.php", {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+
+        var result = await response.json();
+
+        if (!result.success) {
+            alert(result.error || "Could not update assignment");
+            return;
+        }
+
+        var assignments = loadData("assignments", []);
+        var item = findById(assignments, id);
+
+        if (item != null) {
+            item.done = !item.done;
+            saveData("assignments", assignments);
+        }
+
+        await showPage();
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not connect to the server");
+    }
 }
 
-function editAssignment(id) {
+async function editAssignment(id) {
     var assignments = loadData("assignments", []);
     var item = findById(assignments, id);
 
     var newTitle = prompt("Change the title:", item.title);
+
     if (newTitle == null) {
         return;
     }
+
     newTitle = newTitle.trim();
+
     if (newTitle == "") {
         alert("The title can't be empty");
         return;
     }
 
     var newDate = prompt("Change the due date (YYYY-MM-DD) or leave it blank for none:", item.dueDate);
+
     if (newDate == null) {
         return;
     }
+
     newDate = newDate.trim();
+
     if (newDate != "" && !/^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
-        alert("Please use the format YYYY-MM-DD, like 2026-10-31");
+        alert("Please use the format YYYY-MM-DD");
         return;
     }
+
     if (newDate != "" && isNaN(new Date(newDate + "T00:00:00"))) {
         alert("That date doesn't exist");
+        return;
+    }
+
+    var formData = new FormData();
+    formData.append("id", id);
+    formData.append("title", newTitle);
+    formData.append("dueDate", newDate);
+
+    var response = await fetch("../php/edit_assignment.php", {
+        method: "POST",
+        body: formData
+    });
+
+    var result = await response.json();
+
+    if (!result.success) {
+        alert(result.error || "Could not edit assignment");
         return;
     }
 
     item.title = newTitle;
     item.dueDate = newDate;
     saveData("assignments", assignments);
+
     showPage();
 }
 
-function removeAssignment(id) {
-    var assignments = loadData("assignments", []);
-    saveData("assignments", removeById(assignments, id));
-    showPage();
+async function removeAssignment(id) {
+    var formData = new FormData();
+    formData.append("id", id);
+
+    try {
+        var response = await fetch("../php/remove_assignment.php", {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+
+        var result = await response.json();
+
+        if (!result.success) {
+            alert(result.error || "Could not remove assignment");
+            return;
+        }
+
+        var assignments = loadData("assignments", []);
+        saveData("assignments", removeById(assignments, id));
+
+        await showPage();
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not connect to the server");
+    }
 }
 
 
@@ -434,35 +513,6 @@ function addMissingColors() {
     saveData("classes", classes);
 }
 
-function addStartingData() {
-    if (localStorage.getItem("classes") == null) {
-        saveData("classes", [
-            { id: 1, name: "Class 1", time: "Mon / Wed 9:00 AM" },
-            { id: 2, name: "Class 2", time: "Tue / Thu 11:00 AM" },
-            { id: 3, name: "Class 3", time: "Fri 1:00 PM" }
-        ]);
-    }
-
-    if (localStorage.getItem("assignments") == null) {
-        saveData("assignments", [
-            { id: 1, title: "Exam 2", className: "Class 2", dueDate: dateFromToday(2), done: false },
-            { id: 2, title: "Assignment 4", className: "Class 1", dueDate: dateFromToday(-7), done: false },
-            { id: 3, title: "Lab 3", className: "Class 3", dueDate: dateFromToday(-2), done: false },
-            { id: 4, title: "Quiz", className: "Class 1", dueDate: dateFromToday(5), done: false },
-            { id: 5, title: "Study for Exam 2", className: "Class 2", dueDate: dateFromToday(1), done: false }
-        ]);
-    }
-
-    if (localStorage.getItem("grades") == null) {
-        saveData("grades", [
-            { id: 1, className: "Class 1", name: "Exam 1", score: 90, weight: 30 },
-            { id: 2, className: "Class 1", name: "Homework", score: 86, weight: 20 },
-            { id: 3, className: "Class 2", name: "Exam 1", score: 92, weight: 40 },
-            { id: 4, className: "Class 3", name: "Lab 1", score: 79, weight: 25 }
-        ]);
-    }
-}
 
 applyTheme();
-addStartingData();
 addMissingColors();
